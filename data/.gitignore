@@ -1,0 +1,11 @@
+# Keep raw data out of version control — download it locally (see data/README.md).
+*.csv
+*.zip
+*.xlsx
+
+# ...but allow the small cleaned analysis dataset produced by the shared pipeline.
+!diabetes_clean.parquet
+
+# Keep this folder tracked even when empty.
+!.gitignore
+!README.md

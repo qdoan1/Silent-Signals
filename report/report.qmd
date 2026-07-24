@@ -1,0 +1,67 @@
+---
+title: "Silent Signals"
+subtitle: "Who is silently at risk for type 2 diabetes — prediction meets explanation"
+authors:
+  - name: "Student A"
+    affiliation: "Machine Learning lane"
+  - name: "Student B"
+    affiliation: "Biostatistics lane"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    theme: cosmo
+bibliography: references.bib
+---
+
+## Introduction
+
+Type 2 diabetes often develops silently — elevated HbA1c, rising blood glucose and BMI long
+before a diagnosis. Using the Diabetes Prediction Dataset (100,000 patient records), we ask:
+**who is silently at risk, why, and how well can we see it coming from routine clinical
+measurements?**
+
+Two complementary lenses converge here: a predictive machine-learning model (*how accurately
+can we predict it?*) and confounding-aware biostatistical inference (*what actually drives
+it, and by how much?*).
+
+## Data
+
+- Source: Diabetes Prediction Dataset (Kaggle), 100,000 rows, 8 features + binary target.
+- Class balance: ~8.5% positive.
+- See the [data dictionary](../dictionary/data_dictionary.md) for every variable.
+
+<!-- Summarise Table 1 here. -->
+
+## Prediction (ML lane)
+
+<!-- Model comparison, cross-validated metrics vs. clinical baseline, ROC-AUC, recall. -->
+
+## Inference (Biostat lane)
+
+<!-- Prevalence, adjusted odds ratios with 95% CIs, forest plot. -->
+
+## Synthesis — prediction meets explanation
+
+<!--
+The headline figure: ML feature importance vs. confounding-adjusted odds ratios.
+Where do the two lenses agree? Where they disagree, is it confounding, interaction,
+or an encoding artifact?
+-->
+
+## Limitations
+
+- Cross-sectional design — associations are not causal.
+- Dataset provenance limits generalizability to real clinical populations.
+- Fairness: subgroup performance differences and their implications.
+
+## Conclusion
+
+<!-- One evidence-based story about who is silently at risk. -->
+
+## References
+
+::: {#refs}
+:::

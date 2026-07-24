@@ -216,3 +216,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# R
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+*.Rproj.user/
+.Rproj.user
+
+# Quarto
+/.quarto/
+report/_site/
+report/*.html
+report/*_files/
+
+# OS
+.DS_Store
+Thumbs.db
