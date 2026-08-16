@@ -69,6 +69,7 @@ Silent-Signals/
 | [Collaboration rhythm](docs/COLLABORATION.md) | Mon/Wed/Fri sync cadence |
 | [Deliverables](docs/DELIVERABLES.md) | What exists at the end |
 | [Rubric](docs/RUBRIC.md) | How the project is judged |
+| [Issue graph](docs/ISSUE_GRAPH.md) | Every issue, its lane and its dependencies |
 | [Data dictionary](dictionary/data_dictionary.md) | Every variable, defined |
 
 ## Living lab notebook
@@ -78,6 +79,12 @@ Use the section below as a running log. Add dated entries at the Friday sync.
 <!-- LOG:START -->
 ### Week 0 — Setup
 - `YYYY-MM-DD` — Repo scaffolded; environments and Mon/Wed/Fri rhythm agreed.
+- `2026-08-16` — Issue tracker set up: 47 issues across the four weekly milestones, assigned by
+  lane (ML → `@qdoan1`, biostat → `@uyenhmar19`, joint → both), wired into a dependency graph
+  ([`docs/ISSUE_GRAPH.md`](docs/ISSUE_GRAPH.md)). Blocked issues are locked until their
+  prerequisites close; `.github/workflows/issue-dependency-lock.yml` keeps that in sync.
+  Ready to start: [#1](https://github.com/qdoan1/Silent-Signals/issues/1) (get the data) and
+  [#4](https://github.com/qdoan1/Silent-Signals/issues/4) (environments + rhythm).
 <!-- LOG:END -->
 
 ---

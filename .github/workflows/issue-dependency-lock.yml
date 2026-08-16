@@ -1,0 +1,113 @@
+name: Issue dependency lock
+
+# Keeps the issue tracker honest: an issue is BLOCKED while any prerequisite listed on its
+# `Blocked by:` line is still open, and READY once all of them are closed.
+#
+# Blocked  -> `status: blocked` label + locked (so nobody starts work out of order)
+# Ready    -> `status: ready`   label + unlocked (+ a one-time "unblocked" comment)
+#
+# The `Blocked by: #12, #15` line in the issue body is the machine-readable source of truth.
+# See docs/ISSUE_GRAPH.md for the full dependency graph.
+
+on:
+  issues:
+    types: [closed, reopened, edited]
+  schedule:
+    - cron: '17 * * * *'   # hourly, catches anything the event triggers missed
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: issue-dependency-lock
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const BLOCKED = 'status: blocked';
+            const READY = 'status: ready';
+            const { owner, repo } = context.repo;
+
+            // Every issue in the repo (open + closed), so we can resolve prerequisite states.
+            const all = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'all', per_page: 100,
+            });
+            const byNumber = new Map();
+            for (const i of all) {
+              if (i.pull_request) continue;   // PRs are not dependencies
+              byNumber.set(i.number, i);
+            }
+
+            // `Blocked by: #12, #15`  ->  [12, 15]   ("none" or missing -> [])
+            const parseBlockedBy = (body) => {
+              const line = (body || '').split(/\r?\n/).find(l => /^\s*Blocked by:/i.test(l));
+              if (!line) return [];
+              return [...line.matchAll(/#(\d+)/g)].map(m => Number(m[1]));
+            };
+
+            let changed = 0;
+            for (const issue of byNumber.values()) {
+              if (issue.state !== 'open') continue;
+
+              const prereqs = parseBlockedBy(issue.body);
+              const openPrereqs = prereqs.filter(n => {
+                const p = byNumber.get(n);
+                return p && p.state === 'open';   // unknown refs are not treated as blockers
+              });
+
+              const shouldBlock = openPrereqs.length > 0;
+              const labels = issue.labels.map(l => (typeof l === 'string' ? l : l.name));
+              const hasBlocked = labels.includes(BLOCKED);
+              const hasReady = labels.includes(READY);
+              const wasBlocked = hasBlocked || issue.locked;
+
+              const desiredLabel = shouldBlock ? BLOCKED : READY;
+              const staleLabel = shouldBlock ? READY : BLOCKED;
+              const hasDesired = shouldBlock ? hasBlocked : hasReady;
+              const hasStale = shouldBlock ? hasReady : hasBlocked;
+
+              // --- labels (only when actually wrong) ---
+              if (!hasDesired) {
+                await github.rest.issues.addLabels({
+                  owner, repo, issue_number: issue.number, labels: [desiredLabel],
+                });
+                changed++;
+              }
+              if (hasStale) {
+                await github.rest.issues.removeLabel({
+                  owner, repo, issue_number: issue.number, name: staleLabel,
+                }).catch(() => {});
+                changed++;
+              }
+
+              // --- lock state (only when actually wrong) ---
+              if (shouldBlock && !issue.locked) {
+                await github.rest.issues.lock({ owner, repo, issue_number: issue.number });
+                changed++;
+              } else if (!shouldBlock && issue.locked) {
+                await github.rest.issues.unlock({ owner, repo, issue_number: issue.number });
+                changed++;
+              }
+
+              // --- one-time comment on the blocked -> ready transition ---
+              if (!shouldBlock && wasBlocked) {
+                const mentions = (issue.assignees || []).map(a => `@${a.login}`).join(' ');
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: issue.number,
+                  body: `🔓 Unblocked — all prerequisites are closed. ${mentions} this is ready to start.`.replace('  ', ' '),
+                });
+                changed++;
+              }
+
+              if (shouldBlock) {
+                core.info(`#${issue.number} blocked by ${openPrereqs.map(n => '#' + n).join(', ')}`);
+              }
+            }
+            core.info(changed === 0 ? 'Everything already in the correct state.' : `${changed} change(s) applied.`);
