@@ -7,13 +7,62 @@ pipeline to a well-evaluated, interpretable risk model that is stress-tested for
 
 ## Environment
 
-Python 3.11+. From the repo root:
+Python 3.11+. Core stack: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`,
+`pyarrow`, `jupyter`.
+
+There are **two** dependency files and they do different jobs:
+
+| File | Role | Use it when |
+| --- | --- | --- |
+| `requirements.txt` | **Source of truth** for direct dependencies — human-readable floors (`pandas>=2.0`) with comments | You are adding or updating a dependency |
+| `requirements-lock.txt` | The exact package set, transitive deps included, from a verified run | You want to reproduce the verified environment precisely |
+
+### Exact reproduction (recommended for the other lane / a fresh machine)
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt
+python ml/src/verify_env.py
+```
+
+### Updating dependencies
+
+Edit `requirements.txt` (never loosen a floor just to make an install pass), then:
 
 ```bash
 pip install -r requirements.txt
+python ml/src/verify_env.py          # must pass before you regenerate the lock
+pip freeze > requirements-lock.txt   # then restore the header comment block
 ```
 
-Core stack: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`.
+The lock file carries a header recording the Python version, platform and date it was
+generated. Keep that header when regenerating — it is what makes the pin auditable.
+
+### Verifying
+
+`ml/src/verify_env.py` is the one-command check. It asserts Python 3.11+, prints every
+core package's version, reports the optional extras without failing when they are absent,
+round-trips a DataFrame through parquet (the handoff the biostat lane depends on), fits a
+toy `LogisticRegression`, and confirms `data_pipeline.py` imports from a clean env. It
+exits non-zero on any failure.
+
+```bash
+python ml/src/verify_env.py
+```
+
+**Verified 2026-08-17** on Python 3.12.13 (Darwin arm64, macOS 26.5.2):
+
+| Package | Version |
+| --- | --- |
+| pandas | 3.0.5 |
+| numpy | 2.5.2 |
+| matplotlib | 3.11.1 |
+| seaborn | 0.13.2 |
+| scikit-learn | 1.9.0 |
+| pyarrow | 24.0.0 |
+| notebook (jupyter) | 7.6.2 |
+| kaggle *(optional)* | 2.2.4 |
+| streamlit *(optional)* | 1.61.1 |
 
 ## Layout
 

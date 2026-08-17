@@ -1,0 +1,55 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Silent Signals//Mon-Wed-Fri cadence//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Silent Signals — Mon/Wed/Fri cadence
+X-WR-CALDESC:Placeholder times in FLOATING local time. Edit before importin
+ g.
+BEGIN:VEVENT
+UID:silent-signals-monday-sync@qdoan1.github.io
+DTSTAMP:20260817T023000Z
+DTSTART:20260817T090000
+DTEND:20260817T091500
+RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4
+SUMMARY:Silent Signals — Monday 15-min sync
+DESCRIPTION:Agree on the week's shared artifact — data version\, target d
+ efinition\, feature list.\n\nAgenda (15 min):\n1. What is this week's shar
+ ed artifact?\n2. Any change to the target definition or feature list?\n3. 
+ Which data version are both lanes on? (check the SHA-256 in data/README.md
+ )\n4. Who owns what by Friday?\n\nSee docs/COLLABORATION.md.
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:silent-signals-wednesday-crossreview@qdoan1.github.io
+DTSTAMP:20260817T023000Z
+DTSTART:20260819T090000
+DTEND:20260819T093000
+RRULE:FREQ=WEEKLY;BYDAY=WE;COUNT=4
+SUMMARY:Silent Signals — Wednesday cross-review
+DESCRIPTION:Student A explains a model output\; Student B pressure-tests it
+  statistically.\n\nAgenda (30 min):\n1. Student A walks through one model 
+ output.\n2. Student B challenges it: confounding\, leakage\, assumptions\,
+  calibration.\n3. Reconcile the feature-vs-factor comparison.\n4. Log anyt
+ hing unresolved as an open question.\n\nSee docs/COLLABORATION.md.
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:silent-signals-friday-merge-log@qdoan1.github.io
+DTSTAMP:20260817T023000Z
+DTSTART:20260821T150000
+DTEND:20260821T153000
+RRULE:FREQ=WEEKLY;BYDAY=FR;COUNT=4
+SUMMARY:Silent Signals — Friday merge & log
+DESCRIPTION:Merge to the shared repo\; update the joint README living log a
+ nd record open questions.\n\nAgenda (30 min):\n1. Review and merge open PR
+ s (shared artifacts need the other student's review).\n2. Add this week's 
+ dated entry to the living log in README.md.\n3. Record open questions.\n4.
+  Tag a milestone if one is reached.\n\nSee docs/COLLABORATION.md and CONTR
+ IBUTING.md.
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR
