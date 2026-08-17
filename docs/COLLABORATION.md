@@ -11,6 +11,13 @@ student can write the final chapter alone — the shared artifacts force integra
 | **Wednesday** | Cross-review | Student A explains a model output; Student B pressure-tests it statistically. |
 | **Friday** | Merge & log | Merge to the shared repo; update the joint README living log and record open questions. |
 
+### Calendar
+
+Import [`silent-signals-cadence.ics`](silent-signals-cadence.ics) into your own calendar —
+both students, separately. The times in it are **placeholders** (Mon 09:00, Wed 09:00,
+Fri 15:00, floating local time); agree the real slots at the first Monday sync and edit the
+file before importing.
+
 ## Shared artifacts (the coupling points)
 
 - **Data dictionary** (`dictionary/data_dictionary.md`) — co-authored, the single source of
