@@ -77,7 +77,26 @@ Use the section below as a running log. Add dated entries at the Friday sync.
 
 <!-- LOG:START -->
 ### Week 0 — Setup
-- `YYYY-MM-DD` — Repo scaffolded; environments and Mon/Wed/Fri rhythm agreed.
+- `2026-08-17` — Repo scaffolded; environments and Mon/Wed/Fri rhythm agreed.
+- `2026-08-17` — **Both lane environments verified from a clean checkout.** Python 3.12.13
+  (pandas 3.0.5, numpy 2.5.2, scikit-learn 1.9.0, pyarrow 24.0.0) via
+  `python ml/src/verify_env.py`; R 4.6.1 (tidyverse 2.0.0, gtsummary 2.5.1, car 3.1.5,
+  arrow 25.0.0) via `Rscript biostat/R/00_setup.R`. Both exit 0.
+- `2026-08-17` — Cross-lane parquet handoff **proven, not assumed**: pyarrow writes and R
+  `arrow` reads back identical data, so `data/diabetes_clean.parquet` will transfer cleanly.
+- `2026-08-17` — Pinned both lanes: `requirements-lock.txt` (exact Python set) and a dated
+  CRAN snapshot (`2026-08-03`) in `00_setup.R`. `requirements.txt` stays the source of
+  truth for direct deps.
+- `2026-08-17` — Added `docs/silent-signals-cadence.ics` (Mon/Wed/Fri, 4 weeks, placeholder
+  times) — **each student still has to import it and agree the real slots.**
+- `2026-08-17` — Branch + PR convention confirmed consistent between `CONTRIBUTING.md` and
+  `docs/COLLABORATION.md` (`ml/`, `biostat/`, `joint/`; shared artifacts need the other
+  student's review). No changes needed.
+- **Open questions:** (1) `tidyverse` and `car` need system libs (`harfbuzz`, `fribidi`,
+  `nlopt`) that macOS lacks — documented in `biostat/README.md`, but unverified on Student
+  B's machine. (2) Real Mon/Wed/Fri times not yet agreed — placeholders only. (3) Both
+  lanes verified on one machine so far; the point of the pins is that they hold on a
+  second one.
 <!-- LOG:END -->
 
 ---
