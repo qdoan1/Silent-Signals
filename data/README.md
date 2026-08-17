@@ -28,6 +28,105 @@ kaggle datasets download -d iammustafatz/diabetes-prediction-dataset -p data/ --
 | `diabetes_prediction_dataset.csv` | ❌ gitignored | Raw Kaggle CSV, 100,000 rows. |
 | `diabetes_clean.parquet` | ✅ optional | Small cleaned analysis dataset produced by `ml/src/data_pipeline.py`. |
 
+## Verification
+
+**Verified 2026-08-17.** Both lanes verified the raw CSV independently and reported
+identical facts — Python (pandas) via `ml/src/verify_data.py` and R (base R) via
+`biostat/R/00_verify_data.R`. Every number below comes from those runs.
+
+### Re-run the checks
+
+```bash
+python ml/src/verify_data.py            # ML lane  — pandas
+Rscript biostat/R/00_verify_data.R      # Biostat lane — base R
+```
+
+Both scripts are **verification only** — they never clean, recode, drop or impute
+anything, and they exit non-zero on any failed assertion, so they work as a
+pre-analysis gate.
+
+### Checksum
+
+```
+f233fc470e904201f35310d061cb46ca0a6bc7ca5c3e428b769fb4f87f69929b
+```
+
+Reproduce it with:
+
+```bash
+shasum -a 256 data/diabetes_prediction_dataset.csv
+```
+
+Produced by both lanes: Python `hashlib.sha256`, R `digest::digest(file = TRUE,
+algo = "sha256")` (falling back to `shasum -a 256`). If your checksum differs, you have a
+different file — stop and re-download before analysing anything.
+
+### Shape
+
+Confirmed **100,000 rows × 9 columns**. Columns in file order:
+
+1. `gender`
+2. `age`
+3. `hypertension`
+4. `heart_disease`
+5. `smoking_history`
+6. `bmi`
+7. `HbA1c_level`
+8. `blood_glucose_level`
+9. `diabetes`
+
+### Missing values
+
+Confirmed **zero missing values in every column** (both lanes).
+
+| Column | Missing | pandas dtype | R class |
+| --- | --- | --- | --- |
+| `gender` | 0 | `object` | `character` |
+| `age` | 0 | `float64` | `numeric` |
+| `hypertension` | 0 | `int64` | `integer` |
+| `heart_disease` | 0 | `int64` | `integer` |
+| `smoking_history` | 0 | `object` | `character` |
+| `bmi` | 0 | `float64` | `numeric` |
+| `HbA1c_level` | 0 | `float64` | `numeric` |
+| `blood_glucose_level` | 0 | `int64` | `integer` |
+| `diabetes` | 0 | `int64` | `integer` |
+
+### Observed levels — verbatim
+
+Reported exactly as they appear in the file, in first-seen order. No relabelling, no
+case folding, no sorting.
+
+`gender` — 3 levels:
+
+| Level | Count |
+| --- | --- |
+| `Female` | 58,552 |
+| `Male` | 41,430 |
+| `Other` | 18 |
+
+`smoking_history` — 6 levels:
+
+| Level | Count |
+| --- | --- |
+| `never` | 35,095 |
+| `No Info` | 35,816 |
+| `current` | 9,286 |
+| `former` | 9,352 |
+| `ever` | 4,004 |
+| `not current` | 6,447 |
+
+> ⚠️ **`smoking_history == "No Info"` is an UNKNOWN marker, not a smoking status.**
+> It is the single largest level at **35,816 rows (35.8% of the dataset)** — larger than
+> `never`. It must **never** be silently collapsed into `never`, or dropped as if it were
+> missing data. Carry it as its own explicit "unknown" indicator, as agreed in
+> [`dictionary/data_dictionary.md`](../dictionary/data_dictionary.md).
+
+### Cross-check against the data dictionary
+
+No discrepancies. The observed levels for `gender` and `smoking_history` and the class
+balance (`diabetes = 1` in 8,500 / 100,000 rows = **8.5%**) all match
+[`dictionary/data_dictionary.md`](../dictionary/data_dictionary.md) as written.
+
 ## Regenerate the cleaned dataset
 
 ```bash
